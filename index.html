@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RawatRumah — Layanan Kesehatan & Perawatan di Rumah</title>
+  <!-- Tailwind CSS CDN untuk tata letak responsif laptop & HP -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->a
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Phosphor Icons untuk ikon layanan medis -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            ocean: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7FA;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #signatureCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR (DESKTOP & MOBILE RESPONSIVE)
+  ========================================================= -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo & Brand RawatRumah -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchRole('pasien')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-ocean-600 text-white flex items-center justify-center shadow-sm">
+            <i class="ph-bold ph-house-line text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-lg font-extrabold tracking-tight text-slate-900">Rawat<span class="text-brand-600">Rumah</span></span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded-full">Home Care</span>
+            </div>
+            <p class="text-[11px] text-slate-500 hidden sm:block">Layanan Kesehatan & Perawatan Profesional di Rumah</p>
+          </div>
+        </div>
+
+        <!-- Role Switcher Tabs (Desktop & Tablet) -->
+        <nav aria-label="Navigasi Peran" class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+          <button onclick="switchRole('pasien')" id="desk-nav-pasien"
+            class="desk-role-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition">
+            <i class="ph-bold ph-heart-straight text-base"></i>
+            <span>Pasien & Pemesanan</span>
+          </button>
+          <button onclick="switchRole('admin')" id="desk-nav-admin"
+            class="desk-role-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition relative">
+            <i class="ph-bold ph-clipboard-text text-base"></i>
+            <span>Admin Koordinator</span>
+            <span id="desk-badge-admin" class="hidden bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+          <button onclick="switchRole('perawat')" id="desk-nav-perawat"
+            class="desk-role-btn px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition relative">
+            <i class="ph-bold ph-stethoscope text-base"></i>
+            <span>Perawat Bertugas</span>
+            <span id="desk-badge-perawat" class="hidden bg-brand-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+        </nav>
+
+        <!-- Aksi Kanan: Tombol Pesan Cepat & Reset Demo -->
+        <div class="flex items-center gap-2">
+          <button onclick="resetDemoData()" title="Atur ulang data contoh simulasi"
+            class="text-xs font-semibold text-slate-600 hover:text-brand-700 bg-slate-100 hover:bg-brand-50 border border-slate-200 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+            <i class="ph-bold ph-arrows-clockwise text-sm"></i>
+            <span class="hidden sm:inline">Reset Demo</span>
+          </button>
+          <button onclick="scrollToBooking()"
+            class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+            <i class="ph-bold ph-calendar-plus text-base"></i>
+            <span>Pesan Kunjungan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Role Switcher Bar (Tampil di layar HP < md) -->
+      <div class="md:hidden pb-2.5">
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button onclick="switchRole('pasien')" id="mob-nav-pasien"
+            class="mob-role-btn py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="ph-bold ph-heart-straight text-sm"></i>
+            <span>Pasien</span>
+          </button>
+          <button onclick="switchRole('admin')" id="mob-nav-admin"
+            class="mob-role-btn py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition relative">
+            <i class="ph-bold ph-clipboard-text text-sm"></i>
+            <span>Admin</span>
+            <span id="mob-badge-admin" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
+          </button>
+          <button onclick="switchRole('perawat')" id="mob-nav-perawat"
+            class="mob-role-btn py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition relative">
+            <i class="ph-bold ph-stethoscope text-sm"></i>
+            <span>Perawat</span>
+            <span id="mob-badge-perawat" class="hidden w-2 h-2 rounded-full bg-brand-600"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Toast Melayang (Pengganti alert()) -->
+  <div id="toast-wrapper" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 hidden">
+    <div id="toast-box" class="rounded-2xl p-3.5 shadow-lg border flex items-start justify-between gap-3 bg-white">
+      <div class="flex items-start gap-2.5">
+        <i id="toast-icon" class="ph-fill ph-check-circle text-xl shrink-0 mt-0.5"></i>
+        <div>
+          <p id="toast-title" class="text-xs font-bold text-slate-900">Berhasil</p>
+          <p id="toast-message" class="text-xs text-slate-600 mt-0.5">Pesan notifikasi</p>
+        </div>
+      </div>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-slate-700 p-1">
+        <i class="ph-bold ph-x text-sm"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       KONTEN UTAMA (CONTAINER RESPONSIF MAX-W-7XL)
+  ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+
+    <!-- =========================================================
+         VIEW 1: PASIEN & KELUARGA (PORTAL BERANDA, PEMESANAN & PELACAKAN)
+    ========================================================= -->
+    <section id="view-pasien" class="fade-in space-y-8">
+
+      <!-- HERO SECTION PORTAL KESEHATAN -->
+      <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-ocean-600 rounded-3xl p-6 sm:p-8 lg:p-10 text-white shadow-md relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 rounded-full px-3.5 py-1 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+              <span>Perawat Berlisensi STR Aktif • Siap ke Rumah Anda</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight">
+              Perawatan Medis Profesional Langsung di Kenyamanan Rumah Anda
+            </h1>
+            <p class="text-sm sm:text-base text-brand-50 max-w-2xl leading-relaxed">
+              Pesan layanan perawatan luka, fisioterapi, pendampingan lansia, hingga cek tanda vital & infus dengan jadwal fleksibel dan laporan klinis terpantau.
+            </p>
+
+            <!-- Bar Pencarian Layanan Cepat + Tombol Aksi -->
+            <div class="pt-2 flex flex-col sm:flex-row gap-2.5 max-w-xl">
+              <div class="relative flex-1">
+                <i class="ph-bold ph-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-base"></i>
+                <input type="text" id="service-search-input" oninput="filterServices(this.value)"
+                  placeholder="Cari layanan (misal: luka, fisioterapi, lansia, infus)..."
+                  class="w-full bg-white text-slate-900 placeholder-slate-400 rounded-2xl pl-10 pr-4 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-white/60 shadow-sm" />
+              </div>
+              <button onclick="scrollToBooking()"
+                class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-6 py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 transition shrink-0">
+                <span>Pesan Sekarang</span>
+                <i class="ph-bold ph-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kartu Sorotan Keunggulan di Sisi Kanan Hero (Desktop) -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+            <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4">
+              <i class="ph-bold ph-shield-check text-2xl text-emerald-200 mb-2"></i>
+              <p class="text-sm font-bold">Tenaga Medis Tersertifikasi</p>
+              <p class="text-xs text-brand-100 mt-1">Perawat & fisioterapis terverifikasi STR & berpengalaman.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4">
+              <i class="ph-bold ph-clock-countdown text-2xl text-sky-200 mb-2"></i>
+              <p class="text-sm font-bold">Jadwal Sesuai Kebutuhan</p>
+              <p class="text-xs text-brand-100 mt-1">Pilih sesi pagi, siang, atau sore hari ini juga.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4">
+              <i class="ph-bold ph-file-text text-2xl text-amber-200 mb-2"></i>
+              <p class="text-sm font-bold">Catatan SOAP Digital</p>
+              <p class="text-xs text-brand-100 mt-1">Hasil pemeriksaan tanda vital & edukasi langsung tercatat.</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4">
+              <i class="ph-bold ph-first-aid-kit text-2xl text-teal-200 mb-2"></i>
+              <p class="text-sm font-bold">Peralatan Steril Lengkap</p>
+              <p class="text-xs text-brand-100 mt-1">Standar prosedur medis aman untuk seluruh keluarga.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KATALOG LAYANAN UTAMA (GRID 3 KOLOM DESKTOP / 2 KOLOM MOBILE) -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Katalog Layanan</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Pilih Layanan Perawatan di Rumah</h2>
+          </div>
+          <p class="text-xs text-slate-500">Klik kartu layanan untuk langsung mengisi formulir kunjungan</p>
+        </div>
+
+        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Diisi otomatis oleh JavaScript -->
+        </div>
+      </div>
+
+      <!-- GRID 2 KOLOM DI LAPTOP: FORMULIR PEMESANAN (KIRI) & PELACAKAN RIWAYAT REAL-TIME (KANAN) -->
+      <div id="booking-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2 items-start">
+
+        <!-- KOLOM KIRI (7 KOLOM): FORMULIR PEMESANAN KUNJUNGAN -->
+        <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Formulir Pemesanan</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Jadwalkan Kunjungan Perawat</h2>
+            </div>
+            <div class="bg-brand-50 text-brand-800 border border-brand-200 px-3 py-1.5 rounded-xl text-right">
+              <p class="text-[10px] font-semibold uppercase">Estimasi Tarif</p>
+              <p id="form-price-display" class="text-sm font-extrabold">Rp 250.000</p>
+            </div>
+          </div>
+
+          <!-- 1. Layanan Terpilih -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">1. Jenis Layanan Dipilih</label>
+            <select id="booking-service-select" onchange="handleServiceSelectChange(this.value)"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-brand-600 focus:bg-white">
+              <!-- Diisi JS -->
+            </select>
+          </div>
+
+          <!-- 2. Identitas Pasien & Keluhan -->
+          <div class="space-y-3.5">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">2. Data Pasien & Keluhan</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap Pasien *</label>
+                <input type="text" id="p-nama" value="Ny. Ratna Sari" placeholder="Masukkan nama pasien"
+                  class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Usia (Tahun) *</label>
+                <input type="number" id="p-usia" value="64" min="0" max="120"
+                  class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nomor WhatsApp Keluarga / Pasien *</label>
+              <input type="tel" id="p-wa" value="0812-9090-3434" placeholder="Contoh: 0812-xxxx-xxxx"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Keluhan Utama / Kebutuhan Tindakan *</label>
+              <textarea id="p-keluhan" rows="2" placeholder="Jelaskan kondisi pasien atau tindakan medis yang dibutuhkan..."
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">Kontrol luka pasca operasi lutut kanan dan penggantian perban steril.</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1.5">Riwayat Penyakit & Alergi (Klik untuk memilih)</label>
+              <div id="allergy-chips-container" class="flex flex-wrap gap-2">
+                <!-- Diisi JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Tanggal, Sesi & Alamat -->
+          <div class="space-y-3.5">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">3. Jadwal & Lokasi Kunjungan</label>
+
+            <div>
+              <span class="block text-xs font-medium text-slate-600 mb-1.5">Pilih Tanggal Kunjungan</span>
+              <div id="date-strip-container" class="grid grid-cols-5 gap-2">
+                <!-- Diisi JS -->
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-xs font-medium text-slate-600 mb-1.5">Pilih Sesi Waktu</span>
+              <div id="session-grid-container" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <!-- Diisi JS -->
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Alamat Lengkap Rumah *</label>
+              <textarea id="p-alamat" rows="2" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan..."
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600">Jl. Wijaya Kusuma No. 27, Cilandak, Jakarta Selatan</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Patokan / Catatan Akses Lokasi</label>
+              <input type="text" id="p-patokan" value="Rumah pagar putih di seberang masjid, parkir tersedia"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+            </div>
+          </div>
+
+          <!-- Tombol Submit Pemesanan -->
+          <div class="pt-2">
+            <button onclick="submitPatientOrder()"
+              class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base py-4 px-6 rounded-2xl shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition">
+              <i class="ph-bold ph-check-circle text-xl"></i>
+              <span>Konfirmasi & Kirim Pesanan Kunjungan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN (5 KOLOM): PELACAKAN STATUS & RIWAYAT KUNJUNGAN REAL-TIME -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-ocean-600">Pelacakan Live</span>
+                <h2 class="text-lg font-extrabold text-slate-900">Status & Riwayat Kunjungan</h2>
+              </div>
+              <span id="patient-history-count" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
+                0 Pesanan
+              </span>
+            </div>
+
+            <div id="patient-tracking-list" class="space-y-4 max-h-[760px] overflow-y-auto pr-1">
+              <!-- Diisi otomatis oleh JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: ADMIN / KOORDINATOR LAYANAN
+    ========================================================= -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <!-- Header & Ringkasan KPI Admin -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ocean-600">Panel Operasional</span>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Dashboard Admin Koordinator</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Validasi pesanan pasien, atur penugasan perawat, dan pantau progres kunjungan.</p>
+          </div>
+          <button onclick="switchRole('perawat')"
+            class="self-start sm:self-auto bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+            <span>Buka Layar Perawat</span>
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Grid 4 Kartu Statistik -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-slate-500">Total Pesanan</p>
+            <p id="admin-stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-amber-800">Menunggu Konfirmasi</p>
+            <p id="admin-stat-pending" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+          </div>
+          <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-sky-800">Terjadwal / Bertugas</p>
+            <p id="admin-stat-active" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4">
+            <p class="text-xs font-semibold text-emerald-800">Kunjungan Selesai</p>
+            <p id="admin-stat-done" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Antrean Pesanan Masuk -->
+      <div class="space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900 px-1">Antrean Pesanan & Penugasan Perawat</h2>
+        <div id="admin-orders-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Diisi otomatis oleh JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: PERAWAT / TENAGA MEDIS (TUGAS & ASESMEN KLINIS)
+    ========================================================= -->
+    <section id="view-perawat" class="hidden fade-in space-y-6">
+
+      <!-- SUB-VIEW A: DAFTAR JADWAL KUNJUNGAN PERAWAT -->
+      <div id="nurse-list-panel" class="space-y-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Portal Tenaga Medis</span>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Jadwal Tugas Kunjungan Rumah</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Lakukan check-in lokasi, isi asesmen tanda vital, catatan SOAP, dan tanda tangan digital.</p>
+          </div>
+          <span class="self-start sm:self-auto bg-brand-50 text-brand-700 border border-brand-200 text-xs font-bold px-3.5 py-1.5 rounded-full">
+            Status Perawat: Aktif Bertugas
+          </span>
+        </div>
+
+        <div id="nurse-tasks-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Diisi otomatis oleh JS -->
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: PANEL INPUT ASESMEN KLINIS LENGKAP -->
+      <div id="nurse-assessment-panel" class="hidden space-y-5">
+        <!-- Header Kunjungan Aktif + Tombol Kembali -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3">
+            <button onclick="closeNurseAssessment()"
+              class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 transition">
+              <i class="ph-bold ph-arrow-left text-lg"></i>
+            </button>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="assess-id-badge" class="text-xs font-extrabold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-lg">#HC-000</span>
+                <span id="assess-status-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Perawat Sedang Bertugas</span>
+                <span id="assess-service-pill" class="text-xs font-semibold text-slate-500">Perawatan Luka</span>
+              </div>
+              <h2 id="assess-patient-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Nama Pasien</h2>
+              <p id="assess-patient-address" class="text-xs text-slate-500 mt-0.5">Alamat kunjungan</p>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Simpan di Desktop -->
+          <div class="hidden sm:flex items-center gap-2.5 shrink-0">
+            <button onclick="saveNurseAssessment(false)"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-4 py-3 rounded-xl flex items-center gap-1.5 transition">
+              <i class="ph-bold ph-floppy-disk text-base"></i>
+              <span>Simpan Draf</span>
+            </button>
+            <button onclick="saveNurseAssessment(true)"
+              class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+              <i class="ph-bold ph-check-circle text-base"></i>
+              <span>Selesaikan Kunjungan (Check-out)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner Peringatan Alergi & Riwayat Medis Pasien -->
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-start gap-3">
+          <i class="ph-fill ph-warning-circle text-rose-600 text-2xl shrink-0 mt-0.5"></i>
+          <div class="text-xs sm:text-sm">
+            <p class="font-extrabold text-rose-900">Peringatan Klinis: Riwayat Penyakit & Alergi Pasien</p>
+            <p id="assess-allergy-alert" class="text-rose-800 font-medium mt-0.5">Tidak ada alergi</p>
+            <p id="assess-admin-note" class="text-rose-700 text-xs mt-1 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Tab Navigasi Form Klinis -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1.5 rounded-2xl max-w-2xl">
+          <button onclick="switchNurseSubTab('vitals')" id="subtab-vitals"
+            class="nurse-subtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+            1. Tanda Vital
+          </button>
+          <button onclick="switchNurseSubTab('soap')" id="subtab-soap"
+            class="nurse-subtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+            2. Catatan SOAP
+          </button>
+          <button onclick="switchNurseSubTab('doc')" id="subtab-doc"
+            class="nurse-subtab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+            3. Foto & Tanda Tangan
+          </button>
+        </div>
+
+        <!-- PANEL 1: INPUT TANDA VITAL & SKALA NYERI -->
+        <div id="subpanel-vitals" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5 fade-in">
+          <h3 class="text-base font-extrabold text-slate-900">Pemeriksaan Tanda Vital (TTV)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <label class="block text-xs font-semibold text-slate-600">TD Sistolik</label>
+              <div class="flex items-baseline gap-1.5 mt-1.5">
+                <input type="number" id="v-sys" placeholder="120"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:border-brand-600" />
+                <span class="text-xs font-medium text-slate-400">mmHg</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <label class="block text-xs font-semibold text-slate-600">TD Diastolik</label>
+              <div class="flex items-baseline gap-1.5 mt-1.5">
+                <input type="number" id="v-dia" placeholder="80"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:border-brand-600" />
+                <span class="text-xs font-medium text-slate-400">mmHg</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <label class="block text-xs font-semibold text-slate-600">Frekuensi Nadi</label>
+              <div class="flex items-baseline gap-1.5 mt-1.5">
+                <input type="number" id="v-hr" placeholder="80"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:border-brand-600" />
+                <span class="text-xs font-medium text-slate-400">x/mnt</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <label class="block text-xs font-semibold text-slate-600">Suhu Tubuh</label>
+              <div class="flex items-baseline gap-1.5 mt-1.5">
+                <input type="number" step="0.1" id="v-temp" placeholder="36.6"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:border-brand-600" />
+                <span class="text-xs font-medium text-slate-400">°C</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <label class="block text-xs font-semibold text-slate-600">Frekuensi Napas (RR)</label>
+              <div class="flex items-baseline gap-1.5 mt-1.5">
+                <input type="number" id="v-rr" placeholder="18"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:border-brand-600" />
+                <span class="text-xs font-medium text-slate-400">x/mnt</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <label class="block text-xs font-semibold text-slate-600">Saturasi Oksigen (SpO₂)</label>
+              <div class="flex items-baseline gap-1.5 mt-1.5">
+                <input type="number" id="v-spo2" placeholder="98"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:border-brand-600" />
+                <span class="text-xs font-medium text-slate-400">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pemilih Skala Nyeri 0-10 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs sm:text-sm font-bold text-slate-800">Skala Nyeri Pasien (0 – 10)</label>
+              <span id="pain-status-badge" class="text-xs font-bold bg-brand-100 text-brand-800 px-3 py-1 rounded-full">0 - Tidak Nyeri</span>
+            </div>
+            <div id="pain-buttons-grid" class="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: CATATAN SOAP & CHECKLIST ALAT -->
+        <div id="subpanel-soap" class="hidden bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 fade-in">
+          <h3 class="text-base font-extrabold text-slate-900">Catatan Perkembangan Pasien (SOAP)</h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+              <label class="block text-xs font-bold text-slate-800">S — Subjektif (Keluhan Pasien) *</label>
+              <div id="soap-tags-container" class="flex flex-wrap gap-1.5"></div>
+              <textarea id="soap-s" rows="3" placeholder="Tuliskan keluhan yang dirasakan pasien saat ini..."
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-brand-600"></textarea>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+              <label class="block text-xs font-bold text-slate-800">O — Objektif (Hasil Pemeriksaan Fisik)</label>
+              <textarea id="soap-o" rows="4" placeholder="Kondisi luka, warna jaringan, edema, mobilitas ekstremitas..."
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-brand-600"></textarea>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+              <label class="block text-xs font-bold text-slate-800">A — Analisa / Masalah Keperawatan</label>
+              <textarea id="soap-a" rows="3" placeholder="Diagnosis keperawatan atau evaluasi perkembangan klinis..."
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-brand-600"></textarea>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+              <label class="block text-xs font-bold text-slate-800">P — Plan, Tindakan & Edukasi Keluarga *</label>
+              <textarea id="soap-p" rows="3" placeholder="Tindakan yang dilakukan hari ini & instruksi perawatan mandiri untuk keluarga..."
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-brand-600"></textarea>
+            </div>
+          </div>
+
+          <!-- Checklist Alat Habis Pakai -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">Alat & Bahan Medis Habis Pakai</label>
+            <div id="consumables-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: DOKUMENTASI FOTO & TANDA TANGAN DIGITAL -->
+        <div id="subpanel-doc" class="hidden bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Dokumentasi Foto -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">Foto Dokumentasi Luka / Kondisi</label>
+                <span class="text-xs text-slate-400">Opsional</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <label class="flex-1 cursor-pointer bg-white border border-dashed border-brand-600 hover:bg-brand-50 text-brand-700 rounded-xl py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i class="ph-bold ph-camera text-base"></i>
+                  <span>Unggah / Ambil Foto</span>
+                  <input type="file" id="photo-file-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+                </label>
+                <button type="button" onclick="simulateClinicalPhoto()"
+                  class="bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-bold transition">
+                  Simulasi Foto Klinis
+                </button>
+              </div>
+              <div id="photo-preview-container" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-white">
+                <img id="photo-preview-image" src="" alt="Foto Dokumentasi" class="w-full h-44 object-cover" />
+                <button type="button" onclick="clearPhoto()"
+                  class="absolute top-2 right-2 bg-slate-900/80 text-white rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1">
+                  <i class="ph-bold ph-trash"></i> Hapus
+                </button>
+              </div>
+            </div>
+
+            <!-- Kanvas Tanda Tangan Digital -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs sm:text-sm font-bold text-slate-800">Tanda Tangan Digital Pasien / Keluarga</label>
+                <button type="button" onclick="clearSignature()"
+                  class="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1">
+                  <i class="ph-bold ph-eraser"></i> Bersihkan
+                </button>
+              </div>
+              <div class="bg-white border border-slate-300 rounded-xl overflow-hidden relative">
+                <canvas id="signatureCanvas" class="w-full h-44 block"></canvas>
+                <span id="sig-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                  Tanda tangan dengan mouse atau sentuhan jari di sini
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500">Konfirmasi persetujuan tindakan home care oleh pasien atau wali keluarga.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Bottom Bar khusus Mobile saat Perawat mengisi Asesmen -->
+        <div class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-40 grid grid-cols-5 gap-2">
+          <button onclick="saveNurseAssessment(false)"
+            class="col-span-2 bg-slate-100 text-slate-800 font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1">
+            <i class="ph-bold ph-floppy-disk"></i>
+            <span>Simpan Draf</span>
+          </button>
+          <button onclick="saveNurseAssessment(true)"
+            class="col-span-3 bg-brand-600 text-white font-bold text-xs py-3 rounded-xl shadow-md flex items-center justify-center gap-1">
+            <i class="ph-bold ph-check-circle"></i>
+            <span>Selesaikan Kunjungan</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER PORTAL -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800">RawatRumah</span>
+        <span>• Prototipe Sistem Layanan Kesehatan & Perawatan di Rumah</span>
+      </div>
+      <p>Mendukung tampilan responsif Laptop/Desktop & Smartphone</p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT: LOGIKA APLIKASI END-TO-END & LOCALSTORAGE
+  ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'rawatrumah_orders_v1';
+
+    // Katalog 6 Layanan Utama Home Care
+    const SERVICES = [
+      {
+        id: 'luka',
+        name: 'Perawatan Luka Modern',
+        duration: '60 menit',
+        price: 'Rp 250.000',
+        icon: 'ph-bandaids',
+        desc: 'Perawatan luka diabetes, luka pasca operasi, dan dekubitus dengan balutan steril.'
+      },
+      {
+        id: 'fisio',
+        name: 'Fisioterapi di Rumah',
+        duration: '60 menit',
+        price: 'Rp 300.000',
+        icon: 'ph-person-simple-walk',
+        desc: 'Terapi latihan gerak pasca stroke, pemulihan cedera sendi, dan nyeri otot.'
+      },
+      {
+        id: 'lansia',
+        name: 'Pendampingan Lansia',
+        duration: '120 menit',
+        price: 'Rp 220.000',
+        icon: 'ph-heart-half',
+        desc: 'Pemantauan kondisi harian, bantuan mobilitas, dan perawatan kenyamanan lansia.'
+      },
+      {
+        id: 'infus',
+        name: 'Injeksi & Terapi Infus',
+        duration: '45 menit',
+        price: 'Rp 275.000',
+        icon: 'ph-syringe',
+        desc: 'Pemasangan infus, pemberian injeksi vitamin/obat sesuai resep dokter.'
+      },
+      {
+        id: 'lab',
+        name: 'Cek Lab & Tanda Vital',
+        duration: '30 menit',
+        price: 'Rp 185.000',
+        icon: 'ph-heartbeat',
+        desc: 'Pemeriksaan tekanan darah, gula darah, kolesterol, asam urat, dan pengambilan sampel.'
+      },
+      {
+        id: 'ibu_bayi',
+        name: 'Perawatan Ibu & Bayi',
+        duration: '60 menit',
+        price: 'Rp 240.000',
+        icon: 'ph-baby',
+        desc: 'Perawatan tali pusat bayi baru lahir, pijat bayi sehat, dan edukasi laktasi.'
+      }
+    ];
+
+    const ALLERGY_CHIPS = [
+      'Tidak ada alergi',
+      'Diabetes',
+      'Hipertensi',
+      'Alergi Obat',
+      'Pasca Operasi'
+    ];
+
+    const NURSES = [
+      { id: 'ns1', name: 'Ns. Rina Marlina, S.Kep.' },
+      { id: 'ns2', name: 'Ns. Budi Santoso, S.Kep.' },
+      { id: 'ns3', name: 'Ns. Clara Wijaya, S.Kep.' }
+    ];
+
+    const SOAP_QUICK_TAGS = [
+      'Nyeri berkurang',
+      'Luka tampak bersih',
+      'Demam turun',
+      'Nafsu makan membaik',
+      'Tidur cukup'
+    ];
+
+    const CONSUMABLES_LIST = [
+      'Kasa Steril',
+      'Cairan NaCl 0.9%',
+      'Sarung Tangan Steril',
+      'Plester Hipafix',
+      'Alcohol Swab',
+      'Spuit & Jarum Steril'
+    ];
+
+    // State Aplikasi
+    let appState = {
+      role: 'pasien',
+      searchQuery: '',
+      selectedServiceId: 'luka',
+      selectedAllergies: ['Pasca Operasi'],
+      selectedDate: '',
+      selectedSession: 'Pagi (08.00 - 11.00)',
+      activeNurseOrderId: null,
+      nurseSubTab: 'vitals',
+      painScore: 2,
+      selectedConsumables: ['Kasa Steril', 'Cairan NaCl 0.9%', 'Sarung Tangan Steril'],
+      photoDataUrl: '',
+      hasSigned: false,
+      orders: []
+    };
+
+    // Seed Data Awal (2 Contoh Pesanan Realistis)
+    function createSeedOrders() {
+      const todayLabel = formatDateOption(0).label;
+      const tomorrowLabel = formatDateOption(1).label;
+
+      return [
+        {
+          id: 'RR-1081',
+          patientName: 'Bp. Hendra Wijaya',
+          patientAge: 69,
+          patientWa: '0813-5566-7788',
+          serviceId: 'fisio',
+          serviceName: 'Fisioterapi di Rumah',
+          servicePrice: 'Rp 300.000',
+          complaint: 'Latihan rentang gerak bahu dan tungkai kiri pasca pemulihan stroke.',
+          allergies: ['Hipertensi'],
+          date: todayLabel,
+          session: 'Pagi (08.00 - 11.00)',
+          address: 'Jl. Panglima Polim V No. 18, Kebayoran Baru, Jakarta Selatan',
+          landmark: 'Pagar hitam dengan tanaman bougenville',
+          status: 'Terjadwal', // Menunggu Konfirmasi | Terjadwal | Perawat Sedang Bertugas | Selesai
+          assignedNurse: 'Ns. Budi Santoso, S.Kep.',
+          adminNote: 'Bawa alat pengukur tekanan darah digital.',
+          createdAt: '08:15 WIB',
+          assessment: {
+            sys: '132',
+            dia: '84',
+            hr: '76',
+            temp: '36.5',
+            rr: '18',
+            spo2: '98',
+            pain: 2,
+            soapS: 'Pasien merasa kekakuan di lengan kiri berkurang dibanding kemarin.',
+            soapO: 'Kekuatan otot meningkat ringan, tidak ada pusing saat duduk tegak.',
+            soapA: 'Mobilitas fisik menunjukkan perkembangan positif.',
+            soapP: 'Latihan ROM pasif & aktif 30 menit. Edukasi keluarga mendampingi latihan jalan 10 menit tiap pagi.',
+            consumables: ['Sarung Tangan Steril'],
+            photo: '',
+            signed: false
+          }
+        },
+        {
+          id: 'RR-1082',
+          patientName: 'Ny. Siti Aminah',
+          patientAge: 61,
+          patientWa: '0812-7744-9900',
+          serviceId: 'luka',
+          serviceName: 'Perawatan Luka Modern',
+          servicePrice: 'Rp 250.000',
+          complaint: 'Perawatan luka diabetes di telapak kaki kiri dan cek gula darah sewaktu.',
+          allergies: ['Diabetes', 'Alergi Obat'],
+          date: tomorrowLabel,
+          session: 'Siang (12.00 - 15.00)',
+          address: 'Jl. Tebet Barat Dalam IV No. 42, Jakarta Selatan',
+          landmark: 'Rumah tingkat warna krem di sebelah apotek',
+          status: 'Menunggu Konfirmasi',
+          assignedNurse: '',
+          adminNote: '',
+          createdAt: '09:30 WIB',
+          assessment: null
+        }
+      ];
+    }
+
+    function loadOrders() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState.orders = JSON.parse(saved);
+        } else {
+          appState.orders = createSeedOrders();
+          saveOrders();
+        }
+      } catch (err) {
+        appState.orders = createSeedOrders();
+      }
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.orders));
+      } catch (err) {
+        console.warn('Penyimpanan lokal tidak tersedia:', err);
+      }
+      updateAllBadges();
+    }
+
+    function resetDemoData() {
+      appState.orders = createSeedOrders();
+      appState.activeNurseOrderId = null;
+      saveOrders();
+      renderAll();
+      showToast('Data Demo Diatur Ulang', '2 contoh pesanan awal telah dimuat kembali.', 'info');
+    }
+
+    // =========================================================
+    // NOTIFIKASI TOAST (PENGGANTI ALERT)
+    // =========================================================
+    let toastTimeout = null;
+    function showToast(title, message, type = 'success') {
+      const wrapper = document.getElementById('toast-wrapper');
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-message').textContent = message;
+
+      box.className = 'rounded-2xl p-3.5 shadow-xl border flex items-start justify-between gap-3 ';
+      if (type === 'error') {
+        box.className += 'bg-rose-50 border-rose-200 text-rose-900';
+        icon.className = 'ph-fill ph-warning-circle text-xl text-rose-600 shrink-0 mt-0.5';
+      } else if (type === 'info') {
+        box.className += 'bg-sky-50 border-sky-200 text-sky-900';
+        icon.className = 'ph-fill ph-info text-xl text-sky-600 shrink-0 mt-0.5';
+      } else {
+        box.className += 'bg-emerald-50 border-emerald-200 text-emerald-900';
+        icon.className = 'ph-fill ph-check-circle text-xl text-emerald-600 shrink-0 mt-0.5';
+      }
+
+      wrapper.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-wrapper').classList.add('hidden');
+    }
+
+    // =========================================================
+    // NAVIGASI ANTAR PERAN (PASIEN, ADMIN, PERAWAT)
+    // =========================================================
+    function switchRole(role) {
+      appState.role = role;
+      ['pasien', 'admin', 'perawat'].forEach(r => {
+        document.getElementById(`view-${r}`).classList.toggle('hidden', r !== role);
+
+        // Desktop button styling
+        const dBtn = document.getElementById(`desk-nav-${r}`);
+        if (dBtn) {
+          if (r === role) {
+            dBtn.classList.add('bg-white', 'text-brand-700', 'shadow-sm');
+            dBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+          } else {
+            dBtn.classList.remove('bg-white', 'text-brand-700', 'shadow-sm');
+            dBtn.classList.add('text-slate-600', 'hover:text-slate-900');
+          }
+        }
+
+        // Mobile button styling
+        const mBtn = document.getElementById(`mob-nav-${r}`);
+        if (mBtn) {
+          if (r === role) {
+            mBtn.classList.add('bg-white', 'text-brand-700', 'shadow-sm');
+            mBtn.classList.remove('text-slate-600');
+          } else {
+            mBtn.classList.remove('bg-white', 'text-brand-700', 'shadow-sm');
+            mBtn.classList.add('text-slate-600');
+          }
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function scrollToBooking() {
+      if (appState.role !== 'pasien') {
+        switchRole('pasien');
+      }
+      setTimeout(() => {
+        const el = document.getElementById('booking-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+    }
+
+    function updateAllBadges() {
+      const pendingCount = appState.orders.filter(o => o.status === 'Menunggu Konfirmasi').length;
+      const activeNurseCount = appState.orders.filter(o => o.status === 'Terjadwal' || o.status === 'Perawat Sedang Bertugas').length;
+
+      const dAdmin = document.getElementById('desk-badge-admin');
+      const mAdmin = document.getElementById('mob-badge-admin');
+      if (dAdmin) {
+        dAdmin.textContent = pendingCount;
+        dAdmin.classList.toggle('hidden', pendingCount === 0);
+      }
+      if (mAdmin) mAdmin.classList.toggle('hidden', pendingCount === 0);
+
+      const dPerawat = document.getElementById('desk-badge-perawat');
+      const mPerawat = document.getElementById('mob-badge-perawat');
+      if (dPerawat) {
+        dPerawat.textContent = activeNurseCount;
+        dPerawat.classList.toggle('hidden', activeNurseCount === 0);
+      }
+      if (mPerawat) mPerawat.classList.toggle('hidden', activeNurseCount === 0);
+    }
+
+    // =========================================================
+    // 1. LOGIKA BERANDA & PEMESANAN PASIEN
+    // =========================================================
+    function filterServices(query) {
+      appState.searchQuery = query.toLowerCase().trim();
+      renderCatalogGrid();
+    }
+
+    function renderCatalogGrid() {
+      const grid = document.getElementById('catalog-grid');
+      const filtered = SERVICES.filter(s =>
+        s.name.toLowerCase().includes(appState.searchQuery) ||
+        s.desc.toLowerCase().includes(appState.searchQuery)
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">Layanan tidak ditemukan. Coba kata kunci lain.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(srv => {
+        const isSelected = srv.id === appState.selectedServiceId;
+        return `
+          <div onclick="chooseServiceFromCatalog('${srv.id}')"
+            class="cursor-pointer bg-white rounded-2xl p-5 border transition-all flex flex-col justify-between group hover:shadow-md ${
+              isSelected
+                ? 'border-brand-600 ring-2 ring-brand-600/20'
+                : 'border-slate-200/90 hover:border-brand-300'
+            }">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-2xl ${isSelected ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700 group-hover:bg-brand-600 group-hover:text-white'} flex items-center justify-center transition">
+                  <i class="ph-bold ${srv.icon} text-xl"></i>
+                </div>
+                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${srv.duration}</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900 group-hover:text-brand-700 transition">${srv.name}</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${srv.desc}</p>
+              </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] text-slate-400 block">Tarif Kunjungan</span>
+                <span class="text-sm font-extrabold text-brand-700">${srv.price}</span>
+              </div>
+              <span class="text-xs font-bold text-brand-700 bg-brand-50 group-hover:bg-brand-600 group-hover:text-white px-3 py-1.5 rounded-xl transition">
+                Pilih Layanan →
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function chooseServiceFromCatalog(serviceId) {
+      appState.selectedServiceId = serviceId;
+      renderCatalogGrid();
+      renderBookingFormControls();
+      scrollToBooking();
+    }
+
+    function handleServiceSelectChange(serviceId) {
+      appState.selectedServiceId = serviceId;
+      renderCatalogGrid();
+      renderBookingFormControls();
+    }
+
+    function formatDateOption(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const label = d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+      const dayName = offsetDays === 0 ? 'Hari Ini' : d.toLocaleDateString('id-ID', { weekday: 'short' });
+      const dateNum = d.getDate();
+      return { label, dayName, dateNum };
+    }
+
+    function renderBookingFormControls() {
+      // Dropdown layanan
+      const selectEl = document.getElementById('booking-service-select');
+      selectEl.innerHTML = SERVICES.map(s =>
+        `<option value="${s.id}" ${s.id === appState.selectedServiceId ? 'selected' : ''}>${s.name} — ${s.duration} (${s.price})</option>`
+      ).join('');
+
+      const activeSrv = SERVICES.find(s => s.id === appState.selectedServiceId);
+      if (activeSrv) {
+        document.getElementById('form-price-display').textContent = activeSrv.price;
+      }
+
+      // Chip riwayat / alergi
+      document.getElementById('allergy-chips-container').innerHTML = ALLERGY_CHIPS.map(chip => {
+        const active = appState.selectedAllergies.includes(chip);
+        return `
+          <button type="button" onclick="toggleAllergyChip('${chip}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              active
+                ? 'bg-brand-600 text-white border-brand-600'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-brand-300'
+            }">
+            ${active ? '✓ ' : ''}${chip}
+          </button>
+        `;
+      }).join('');
+
+      // Strip tanggal 5 hari
+      const dateOptions = [0, 1, 2, 3, 4].map(formatDateOption);
+      if (!appState.selectedDate) appState.selectedDate = dateOptions[0].label;
+
+      document.getElementById('date-strip-container').innerHTML = dateOptions.map(opt => {
+        const active = opt.label === appState.selectedDate;
+        return `
+          <button type="button" onclick="selectBookingDate('${opt.label}')"
+            class="py-2.5 px-1 rounded-xl border text-center transition ${
+              active
+                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-300'
+            }">
+            <span class="block text-[10px] font-medium ${active ? 'text-brand-100' : 'text-slate-400'}">${opt.dayName}</span>
+            <span class="block text-sm font-extrabold mt-0.5">${opt.dateNum}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Sesi waktu
+      const sessions = [
+        { title: 'Pagi', time: '08.00 - 11.00', full: 'Pagi (08.00 - 11.00)' },
+        { title: 'Siang', time: '12.00 - 15.00', full: 'Siang (12.00 - 15.00)' },
+        { title: 'Sore', time: '16.00 - 19.00', full: 'Sore (16.00 - 19.00)' }
+      ];
+      document.getElementById('session-grid-container').innerHTML = sessions.map(ses => {
+        const active = ses.full === appState.selectedSession;
+        return `
+          <button type="button" onclick="selectBookingSession('${ses.full}')"
+            class="p-2.5 rounded-xl border text-center transition ${
+              active
+                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-300'
+            }">
+            <p class="text-xs font-bold">${ses.title}</p>
+            <p class="text-[11px] ${active ? 'text-brand-100' : 'text-slate-500'}">${ses.time}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleAllergyChip(chip) {
+      if (chip === 'Tidak ada alergi') {
+        appState.selectedAllergies = ['Tidak ada alergi'];
+      } else {
+        appState.selectedAllergies = appState.selectedAllergies.filter(c => c !== 'Tidak ada alergi');
+        if (appState.selectedAllergies.includes(chip)) {
+          appState.selectedAllergies = appState.selectedAllergies.filter(c => c !== chip);
+        } else {
+          appState.selectedAllergies.push(chip);
+        }
+      }
+      renderBookingFormControls();
+    }
+
+    function selectBookingDate(label) {
+      appState.selectedDate = label;
+      renderBookingFormControls();
+    }
+
+    function selectBookingSession(full) {
+      appState.selectedSession = full;
+      renderBookingFormControls();
+    }
+
+    function submitPatientOrder() {
+      const name = document.getElementById('p-nama').value.trim();
+      const age = document.getElementById('p-usia').value.trim();
+      const wa = document.getElementById('p-wa').value.trim();
+      const complaint = document.getElementById('p-keluhan').value.trim();
+      const address = document.getElementById('p-alamat').value.trim();
+      const landmark = document.getElementById('p-patokan').value.trim();
+
+      if (!name || !age || !wa || !complaint || !address) {
+        showToast('Data Belum Lengkap', 'Harap isi nama, usia, WhatsApp, keluhan utama, dan alamat lengkap.', 'error');
+        return;
+      }
+
+      const srv = SERVICES.find(s => s.id === appState.selectedServiceId);
+      const orderId = 'RR-' + Math.floor(1100 + Math.random() * 8800);
+      const timeNow = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+      const newOrder = {
+        id: orderId,
+        patientName: name,
+        patientAge: age,
+        patientWa: wa,
+        serviceId: srv.id,
+        serviceName: srv.name,
+        servicePrice: srv.price,
+        complaint,
+        allergies: appState.selectedAllergies.length ? [...appState.selectedAllergies] : ['Tidak ada alergi'],
+        date: appState.selectedDate,
+        session: appState.selectedSession,
+        address,
+        landmark,
+        status: 'Menunggu Konfirmasi',
+        assignedNurse: '',
+        adminNote: '',
+        createdAt: timeNow,
+        assessment: null
+      };
+
+      appState.orders.unshift(newOrder);
+      saveOrders();
+      renderPatientTrackingList();
+      showToast('Pesanan Berhasil Dikirim', `ID Kunjungan ${orderId} masuk ke antrean Admin Koordinator.`, 'success');
+    }
+
+    function renderPatientTrackingList() {
+      document.getElementById('patient-history-count').textContent = `${appState.orders.length} Pesanan`;
+      const container = document.getElementById('patient-tracking-list');
+
+      if (!appState.orders.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat pesanan kunjungan.</p>`;
+        return;
+      }
+
+      container.innerHTML = appState.orders.map(order => {
+        const badgeClass = getStatusBadgeStyle(order.status);
+        const stepIdx = getStatusStepIndex(order.status);
+        const a = order.assessment;
+
+        return `
+          <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-slate-500">#${order.id}</span>
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${order.status}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">${order.serviceName}</h3>
+                <p class="text-xs text-slate-600">${order.patientName} (${order.patientAge} thn) • ${order.date}</p>
+              </div>
+              <span class="text-xs font-extrabold text-brand-700">${order.servicePrice}</span>
+            </div>
+
+            <!-- 4-Stage Progress Tracker -->
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+              ${renderStepBar('Menunggu', stepIdx >= 1)}
+              ${renderStepBar('Terjadwal', stepIdx >= 2)}
+              ${renderStepBar('Bertugas', stepIdx >= 3)}
+              ${renderStepBar('Selesai', stepIdx >= 4)}
+            </div>
+
+            ${order.assignedNurse ? `
+              <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2 text-xs flex items-center justify-between">
+                <span class="text-slate-600 flex items-center gap-1.5">
+                  <i class="ph-fill ph-stethoscope text-brand-600 text-base"></i>
+                  <strong class="text-slate-800">${order.assignedNurse}</strong>
+                </span>
+                <span class="text-[11px] text-slate-400">${order.session.split(' ')[0]}</span>
+              </div>
+            ` : `
+              <div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center justify-between">
+                <span>Menunggu penugasan perawat oleh Admin.</span>
+                <button onclick="switchRole('admin')" class="font-bold underline ml-2 shrink-0">Buka Admin →</button>
+              </div>
+            `}
+
+            <!-- Ringkasan Tanda Vital & Edukasi Setelah Selesai -->
+            ${order.status === 'Selesai' && a ? `
+              <div class="bg-brand-50 border border-brand-200 rounded-xl p-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-brand-900">Ringkasan Hasil Kunjungan</span>
+                  ${a.signed ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">✓ Ditandatangani</span>' : ''}
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 bg-white rounded-lg p-2 text-center border border-brand-100">
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">Tensi</span>
+                    <strong class="text-slate-800">${a.sys}/${a.dia}</strong>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">Nadi / Suhu</span>
+                    <strong class="text-slate-800">${a.hr}x / ${a.temp}°C</strong>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">SpO₂ / Nyeri</span>
+                    <strong class="text-slate-800">${a.spo2}% / ${a.pain}/10</strong>
+                  </div>
+                </div>
+                <p class="text-slate-700 leading-relaxed"><strong class="text-slate-900">Edukasi & Plan Perawat:</strong> ${a.soapP}</p>
+                ${a.photo ? `<img src="${a.photo}" alt="Dokumentasi Perawatan" class="w-full h-28 object-cover rounded-lg border border-brand-200" />` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStepBar(label, active) {
+      return `
+        <div class="text-center space-y-1">
+          <div class="h-1.5 rounded-full ${active ? 'bg-brand-600' : 'bg-slate-200'}"></div>
+          <span class="block text-[10px] font-semibold ${active ? 'text-brand-700' : 'text-slate-400'}">${label}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 2. LOGIKA ADMIN / KOORDINATOR LAYANAN
+    // =========================================================
+    function renderAdminDashboard() {
+      const total = appState.orders.length;
+      const pending = appState.orders.filter(o => o.status === 'Menunggu Konfirmasi').length;
+      const active = appState.orders.filter(o => o.status === 'Terjadwal' || o.status === 'Perawat Sedang Bertugas').length;
+      const done = appState.orders.filter(o => o.status === 'Selesai').length;
+
+      document.getElementById('admin-stat-total').textContent = total;
+      document.getElementById('admin-stat-pending').textContent = pending;
+      document.getElementById('admin-stat-active').textContent = active;
+      document.getElementById('admin-stat-done').textContent = done;
+
+      const grid = document.getElementById('admin-orders-grid');
+      if (!total) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-400">Belum ada pesanan masuk.</div>`;
+        return;
+      }
+
+      grid.innerHTML = appState.orders.map(order => {
+        const badgeClass = getStatusBadgeStyle(order.status);
+        const isPending = order.status === 'Menunggu Konfirmasi';
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-500">#${order.id}</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${order.status}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900 mt-1">${order.patientName} <span class="font-normal text-slate-500">(${order.patientAge} Thn)</span></h3>
+                  <p class="text-xs font-bold text-brand-700">${order.serviceName} • ${order.servicePrice}</p>
+                </div>
+                <span class="text-xs text-slate-400">${order.createdAt}</span>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1.5 text-slate-600">
+                <p><strong class="text-slate-800">Jadwal:</strong> ${order.date} — ${order.session}</p>
+                <p><strong class="text-slate-800">Keluhan:</strong> ${order.complaint}</p>
+                <p><strong class="text-slate-800">Riwayat/Alergi:</strong> <span class="text-rose-700 font-semibold">${order.allergies.join(', ')}</span></p>
+                <p><strong class="text-slate-800">Alamat:</strong> ${order.address} (${order.landmark})</p>
+              </div>
+            </div>
+
+            ${isPending ? `
+              <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Perawat Bertugas:</label>
+                  <select id="admin-nurse-select-${order.id}"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-600">
+                    ${NURSES.map(n => `<option value="${n.name}">${n.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Khusus untuk Perawat (Opsional):</label>
+                  <input type="text" id="admin-note-input-${order.id}" placeholder="Contoh: Bawa set perawatan luka diabetes & glukometer"
+                    class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-brand-600" />
+                </div>
+                <button onclick="confirmAndAssignNurse('${order.id}')"
+                  class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+                  <i class="ph-bold ph-user-check text-base"></i>
+                  <span>Konfirmasi & Tugaskan Perawat</span>
+                </button>
+              </div>
+            ` : `
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Perawat Ditugaskan</span>
+                  <strong class="text-slate-800">${order.assignedNurse}</strong>
+                </div>
+                ${order.status !== 'Selesai' ? `
+                  <button onclick="jumpToNurseAssessment('${order.id}')"
+                    class="bg-ocean-50 hover:bg-ocean-100 text-ocean-700 font-bold px-3 py-2 rounded-xl transition">
+                    Buka Form Perawat →
+                  </button>
+                ` : `<span class="text-emerald-700 font-bold flex items-center gap-1"><i class="ph-fill ph-check-circle"></i> Selesai</span>`}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmAndAssignNurse(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const nurseSelect = document.getElementById(`admin-nurse-select-${orderId}`);
+      const noteInput = document.getElementById(`admin-note-input-${orderId}`);
+
+      order.assignedNurse = nurseSelect ? nurseSelect.value : NURSES[0].name;
+      order.adminNote = noteInput ? noteInput.value.trim() : '';
+      order.status = 'Terjadwal';
+
+      saveOrders();
+      renderAdminDashboard();
+      showToast('Penugasan Berhasil', `Pesanan #${order.id} dijadwalkan untuk ${order.assignedNurse}.`, 'success');
+    }
+
+    function jumpToNurseAssessment(orderId) {
+      switchRole('perawat');
+      openNurseAssessment(orderId);
+    }
+
+    // =========================================================
+    // 3. LOGIKA PERAWAT / TENAGA MEDIS
+    // =========================================================
+    function renderNursePortal() {
+      const listPanel = document.getElementById('nurse-list-panel');
+      const assessPanel = document.getElementById('nurse-assessment-panel');
+
+      if (appState.activeNurseOrderId) {
+        listPanel.classList.add('hidden');
+        assessPanel.classList.remove('hidden');
+        return;
+      }
+
+      listPanel.classList.remove('hidden');
+      assessPanel.classList.add('hidden');
+
+      const assignedOrders = appState.orders.filter(o => o.status !== 'Menunggu Konfirmasi');
+      const grid = document.getElementById('nurse-tasks-grid');
+
+      if (!assignedOrders.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-2">
+            <i class="ph-bold ph-calendar-blank text-3xl text-slate-400"></i>
+            <p class="text-sm font-bold text-slate-800">Belum Ada Jadwal Tugas Perawat</p>
+            <p class="text-xs text-slate-500">Silakan konfirmasi pesanan masuk pada menu Admin Koordinator terlebih dahulu.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = assignedOrders.map(order => {
+        const badgeClass = getStatusBadgeStyle(order.status);
+        const isDone = order.status === 'Selesai';
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-500">#${order.id}</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${order.status}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900 mt-1">${order.patientName} (${order.patientAge} Thn)</h3>
+                  <p class="text-xs font-bold text-brand-700">${order.serviceName} • ${order.assignedNurse}</p>
+                </div>
+                <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-xl">${order.date}</span>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1.5 text-slate-600">
+                <p><strong class="text-slate-800">Sesi:</strong> ${order.session}</p>
+                <p><strong class="text-slate-800">Alamat:</strong> ${order.address} (${order.landmark})</p>
+                <p><strong class="text-slate-800">Keluhan:</strong> ${order.complaint}</p>
+                <p class="text-rose-700 font-semibold"><strong>Riwayat/Alergi:</strong> ${order.allergies.join(', ')}</p>
+                ${order.adminNote ? `<p class="text-ocean-700 font-semibold"><strong>Catatan Admin:</strong> ${order.adminNote}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              ${order.status === 'Terjadwal' ? `
+                <button onclick="nurseCheckIn('${order.id}')"
+                  class="flex-1 bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 transition">
+                  <i class="ph-bold ph-navigation-arrow text-base"></i>
+                  <span>Mulai Kunjungan (Check-in)</span>
+                </button>
+              ` : ''}
+              <button onclick="openNurseAssessment('${order.id}')"
+                class="flex-1 ${isDone ? 'bg-slate-100 hover:bg-slate-200 text-slate-800' : 'bg-brand-600 hover:bg-brand-700 text-white'} font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 transition">
+                <i class="ph-bold ${isDone ? 'ph-file-text' : 'ph-stethoscope'} text-base"></i>
+                <span>${isDone ? 'Lihat / Edit Asesmen' : 'Isi Asesmen & Selesaikan'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function nurseCheckIn(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = 'Perawat Sedang Bertugas';
+      saveOrders();
+      renderNursePortal();
+      showToast('Check-in Berhasil', `Status kunjungan #${order.id} diperbarui menjadi Perawat Sedang Bertugas.`, 'info');
+    }
+
+    function openNurseAssessment(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      appState.activeNurseOrderId = orderId;
+      if (order.status === 'Terjadwal') {
+        order.status = 'Perawat Sedang Bertugas';
+        saveOrders();
+      }
+
+      document.getElementById('assess-id-badge').textContent = `#${order.id}`;
+      document.getElementById('assess-status-pill').textContent = order.status;
+      document.getElementById('assess-service-pill').textContent = order.serviceName;
+      document.getElementById('assess-patient-title').textContent = `${order.patientName} (${order.patientAge} Thn) — WA: ${order.patientWa}`;
+      document.getElementById('assess-patient-address').textContent = `${order.address} (${order.landmark})`;
+      document.getElementById('assess-allergy-alert').textContent = order.allergies.join(' • ');
+
+      const noteEl = document.getElementById('assess-admin-note');
+      if (order.adminNote) {
+        noteEl.textContent = `Catatan Koordinator: ${order.adminNote}`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      // Isi form dengan data asesmen yang sudah ada (jika ada)
+      const a = order.assessment || {};
+      document.getElementById('v-sys').value = a.sys || '120';
+      document.getElementById('v-dia').value = a.dia || '80';
+      document.getElementById('v-hr').value = a.hr || '80';
+      document.getElementById('v-temp').value = a.temp || '36.6';
+      document.getElementById('v-rr').value = a.rr || '18';
+      document.getElementById('v-spo2').value = a.spo2 || '98';
+
+      appState.painScore = typeof a.pain === 'number' ? a.pain : 2;
+      renderPainButtons();
+
+      document.getElementById('soap-s').value = a.soapS || '';
+      document.getElementById('soap-o').value = a.soapO || '';
+      document.getElementById('soap-a').value = a.soapA || '';
+      document.getElementById('soap-p').value = a.soapP || '';
+
+      appState.selectedConsumables = a.consumables ? [...a.consumables] : ['Kasa Steril', 'Cairan NaCl 0.9%', 'Sarung Tangan Steril'];
+      renderSoapAndConsumables();
+
+      appState.photoDataUrl = a.photo || '';
+      if (appState.photoDataUrl) {
+        document.getElementById('photo-preview-image').src = appState.photoDataUrl;
+        document.getElementById('photo-preview-container').classList.remove('hidden');
+      } else {
+        document.getElementById('photo-preview-container').classList.add('hidden');
+      }
+
+      appState.hasSigned = Boolean(a.signed);
+      switchNurseSubTab('vitals');
+      renderNursePortal();
+      setTimeout(setupSignatureCanvas, 80);
+    }
+
+    function closeNurseAssessment() {
+      appState.activeNurseOrderId = null;
+      renderNursePortal();
+    }
+
+    function switchNurseSubTab(tab) {
+      appState.nurseSubTab = tab;
+      ['vitals', 'soap', 'doc'].forEach(t => {
+        document.getElementById(`subpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`subtab-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-brand-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-brand-700', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (tab === 'doc') {
+        setTimeout(setupSignatureCanvas, 60);
+      }
+    }
+
+    function renderPainButtons() {
+      const descriptions = [
+        'Tidak Nyeri', 'Sangat Ringan', 'Ringan', 'Tidak Nyaman',
+        'Sedang', 'Mengganggu', 'Cukup Berat', 'Berat',
+        'Sangat Berat', 'Hampir Tak Tertahankan', 'Nyeri Maksimal'
+      ];
+      document.getElementById('pain-status-badge').textContent = `${appState.painScore} - ${descriptions[appState.painScore]}`;
+
+      let html = '';
+      for (let i = 0; i <= 10; i++) {
+        const active = i === appState.painScore;
+        let btnClass = 'bg-white border-slate-200 text-slate-700 hover:border-brand-300';
+        if (active) {
+          btnClass = i <= 3
+            ? 'bg-emerald-600 border-emerald-600 text-white font-extrabold'
+            : i <= 6
+              ? 'bg-amber-500 border-amber-500 text-white font-extrabold'
+              : 'bg-rose-600 border-rose-600 text-white font-extrabold';
+        }
+        html += `
+          <button type="button" onclick="selectPainScore(${i})"
+            class="py-2.5 rounded-xl border text-xs transition ${btnClass}">
+            ${i}
+          </button>
+        `;
+      }
+      document.getElementById('pain-buttons-grid').innerHTML = html;
+    }
+
+    function selectPainScore(score) {
+      appState.painScore = score;
+      renderPainButtons();
+    }
+
+    function renderSoapAndConsumables() {
+      document.getElementById('soap-tags-container').innerHTML = SOAP_QUICK_TAGS.map(tag => `
+        <button type="button" onclick="insertSoapQuickTag('${tag}')"
+          class="bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-700 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition">
+          + ${tag}
+        </button>
+      `).join('');
+
+      document.getElementById('consumables-grid').innerHTML = CONSUMABLES_LIST.map(item => {
+        const checked = appState.selectedConsumables.includes(item);
+        return `
+          <button type="button" onclick="toggleConsumableItem('${item}')"
+            class="flex items-center gap-2 p-2.5 rounded-xl border text-left text-xs transition ${
+              checked
+                ? 'bg-brand-50 border-brand-600 text-brand-900 font-bold'
+                : 'bg-white border-slate-200 text-slate-600'
+            }">
+            <i class="ph-fill ${checked ? 'ph-check-square text-brand-600' : 'ph-square text-slate-300'} text-base shrink-0"></i>
+            <span class="truncate">${item}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function insertSoapQuickTag(tag) {
+      const textarea = document.getElementById('soap-s');
+      textarea.value = textarea.value ? `${textarea.value}, ${tag.toLowerCase()}` : tag;
+    }
+
+    function toggleConsumableItem(item) {
+      if (appState.selectedConsumables.includes(item)) {
+        appState.selectedConsumables = appState.selectedConsumables.filter(c => c !== item);
+      } else {
+        appState.selectedConsumables.push(item);
+      }
+      renderSoapAndConsumables();
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        appState.photoDataUrl = e.target.result;
+        document.getElementById('photo-preview-image').src = appState.photoDataUrl;
+        document.getElementById('photo-preview-container').classList.remove('hidden');
+        showToast('Foto Diunggah', 'Foto dokumentasi kondisi pasien berhasil dilampirkan.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function simulateClinicalPhoto() {
+      const svgMarkup = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
+          <rect width="640" height="320" fill="#f0fdfa"/>
+          <rect x="24" y="24" width="592" height="272" rx="20" fill="#ffffff" stroke="#99f6e4" stroke-width="2"/>
+          <circle cx="320" cy="130" r="38" fill="#ccfbf1"/>
+          <path d="M304 130h32M320 114v32" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>
+          <text x="320" y="202" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e" text-anchor="middle">Dokumentasi Tindakan Medis RawatRumah</text>
+          <text x="320" y="226" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">Perawatan steril selesai dilaksanakan • Kondisi area perawatan baik</text>
+        </svg>
+      `);
+      appState.photoDataUrl = `data:image/svg+xml;utf8,${svgMarkup}`;
+      document.getElementById('photo-preview-image').src = appState.photoDataUrl;
+      document.getElementById('photo-preview-container').classList.remove('hidden');
+      showToast('Simulasi Foto', 'Contoh foto dokumentasi klinis berhasil ditambahkan.', 'info');
+    }
+
+    function clearPhoto() {
+      appState.photoDataUrl = '';
+      document.getElementById('photo-preview-container').classList.add('hidden');
+      document.getElementById('photo-file-input').value = '';
+    }
+
+    // =========================================================
+    // KANVAS TANDA TANGAN DIGITAL (MOUSE & TOUCHSCREEN)
+    // =========================================================
+    let canvasEl, ctx, drawing = false;
+
+    function setupSignatureCanvas() {
+      canvasEl = document.getElementById('signatureCanvas');
+      if (!canvasEl) return;
+      const rect = canvasEl.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvasEl.width = rect.width;
+      canvasEl.height = rect.height;
+      ctx = canvasEl.getContext('2d');
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0F172A';
+
+      canvasEl.onmousedown = (e) => beginStroke(e.clientX, e.clientY);
+      canvasEl.onmousemove = (e) => moveStroke(e.clientX, e.clientY);
+      canvasEl.onmouseup = endStroke;
+      canvasEl.onmouseleave = endStroke;
+
+      canvasEl.ontouchstart = (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        beginStroke(t.clientX, t.clientY);
+      };
+      canvasEl.ontouchmove = (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        moveStroke(t.clientX, t.clientY);
+      };
+      canvasEl.ontouchend = endStroke;
+    }
+
+    function beginStroke(clientX, clientY) {
+      drawing = true;
+      appState.hasSigned = true;
+      document.getElementById('sig-hint').classList.add('hidden');
+      const rect = canvasEl.getBoundingClientRect();
+      ctx.beginPath();
+      ctx.moveTo(clientX - rect.left, clientY - rect.top);
+    }
+
+    function moveStroke(clientX, clientY) {
+      if (!drawing) return;
+      const rect = canvasEl.getBoundingClientRect();
+      ctx.lineTo(clientX - rect.left, clientY - rect.top);
+      ctx.stroke();
+    }
+
+    function endStroke() {
+      drawing = false;
+    }
+
+    function clearSignature() {
+      if (ctx && canvasEl) {
+        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      }
+      appState.hasSigned = false;
+      document.getElementById('sig-hint').classList.remove('hidden');
+    }
+
+    function saveNurseAssessment(isComplete) {
+      const order = appState.orders.find(o => o.id === appState.activeNurseOrderId);
+      if (!order) return;
+
+      const soapS = document.getElementById('soap-s').value.trim();
+      const soapP = document.getElementById('soap-p').value.trim();
+
+      if (isComplete && (!soapS || !soapP)) {
+        switchNurseSubTab('soap');
+        showToast('Catatan SOAP Belum Lengkap', 'Harap isi keluhan Subjektif (S) dan Tindakan/Edukasi (P) sebelum menyelesaikan kunjungan.', 'error');
+        return;
+      }
+
+      order.assessment = {
+        sys: document.getElementById('v-sys').value || '120',
+        dia: document.getElementById('v-dia').value || '80',
+        hr: document.getElementById('v-hr').value || '80',
+        temp: document.getElementById('v-temp').value || '36.6',
+        rr: document.getElementById('v-rr').value || '18',
+        spo2: document.getElementById('v-spo2').value || '98',
+        pain: appState.painScore,
+        soapS: soapS || 'Pasien dalam kondisi stabil.',
+        soapO: document.getElementById('soap-o').value.trim() || 'Tanda vital dalam batas terkendali.',
+        soapA: document.getElementById('soap-a').value.trim() || 'Perawatan berjalan baik sesuai rencana.',
+        soapP: soapP || 'Lanjutkan perawatan mandiri di rumah sesuai arahan perawat.',
+        consumables: [...appState.selectedConsumables],
+        photo: appState.photoDataUrl,
+        signed: appState.hasSigned
+      };
+
+      if (isComplete) {
+        order.status = 'Selesai';
+        saveOrders();
+        appState.activeNurseOrderId = null;
+        showToast('Kunjungan Selesai', `Hasil asesmen #${order.id} telah tersinkronisasi ke halaman Pasien & Admin.`, 'success');
+        setTimeout(() => switchRole('pasien'), 700);
+      } else {
+        saveOrders();
+        showToast('Draf Tersimpan', 'Data pemeriksaan sementara berhasil disimpan.', 'info');
+      }
+    }
+
+    // =========================================================
+    // HELPER STATUS & RENDER GLOBAL
+    // =========================================================
+    function getStatusBadgeStyle(status) {
+      switch (status) {
+        case 'Menunggu Konfirmasi':
+          return 'bg-amber-100 text-amber-800';
+        case 'Terjadwal':
+          return 'bg-sky-100 text-sky-800';
+        case 'Perawat Sedang Bertugas':
+          return 'bg-indigo-100 text-indigo-800';
+        case 'Selesai':
+          return 'bg-emerald-100 text-emerald-800';
+        default:
+          return 'bg-slate-100 text-slate-700';
+      }
+    }
+
+    function getStatusStepIndex(status) {
+      switch (status) {
+        case 'Menunggu Konfirmasi': return 1;
+        case 'Terjadwal': return 2;
+        case 'Perawat Sedang Bertugas': return 3;
+        case 'Selesai': return 4;
+        default: return 1;
+      }
+    }
+
+    function renderAll() {
+      renderCatalogGrid();
+      renderBookingFormControls();
+      renderPatientTrackingList();
+      renderAdminDashboard();
+      renderNursePortal();
+      updateAllBadges();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadOrders();
+      switchRole('pasien');
+    });
+  </script>
+</body>
+</html>
